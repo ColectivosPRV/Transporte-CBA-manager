@@ -127,7 +127,7 @@ const c=cum(full),ks=bi.map(i=>c[i]),via=ok?passing(full,c,ex||[]):[];const path
 return{path,ok,ks,via}}
 function cum(path){const c=[0];for(let i=1;i<path.length;i++)c.push(c[i-1]+Math.hypot((path[i][0]-path[i-1][0])*.85,path[i][1]-path[i-1][1])*111);return c}
 // ---------- estado
-let S=null,view={cx:-64.2,cy:-32,z:60},ed=null,lay={rd:1,inter:0,oc:0,loc:1,opp:0,sal:0,edu:0,par:0,pk:0,tm:0,lm:0,lc:0,zb:0,bm:'vec'},hl=null,tileFail=0,selF=null,empQ='',_cq='',_ck='',_cp=24,TAB='rec',ffN=0,selLoc=null;
+let S=null,view={cx:-64.2,cy:-32,z:60},ed=null,lay={rd:1,inter:0,oc:0,loc:1,opp:0,sal:0,edu:0,par:0,pk:0,tm:0,lm:1,lc:0,zb:0,bm:'vec'},hl=null,tileFail=0,selF=null,empQ='',_cq='',_ck='',_cp=24,TAB='rec',ffN=0,selLoc=null;
 const TABS=[['empresa','🏢 Empresa'],['flota','🚌 Flota'],['rec','🛣️ Recorridos'],['hor','🕒 Horarios'],['per','👷 Personal'],['fin','💰 Finanzas'],['inf','🏗️ Infraestructura'],['comp','⚔️ Competencia'],['emp','🏭 Empresas'],['est','📊 Estadísticas'],['not','📰 Noticias'],['app','📱 App pasajero'],['aj','⚙️ Ajustes']];
 const dt=()=>new Date(Date.UTC(S.y0,0,1)+S.t*60000),yr=()=>dt().getUTCFullYear();
 const pp=i=>S.pops[i],bus=id=>S.buses.find(b=>b.id==id),rt=id=>S.routes.find(r=>r.id==id);
@@ -740,7 +740,7 @@ const ret=rm==='diff'?`<h3>Vuelta</h3><div class="row" style="cursor:default"><s
 const sel=ed.sel&&edList(ed.sel.l)[ed.sel.j];
 const selUI=sel?`<h3>${sel.k==='V'?'Punto de paso seleccionado':'Parada seleccionada'}</h3><div class="row on" style="cursor:default">${sel.k==='S'?`Nombre <input value="${esc(sel.n)}" style="width:70%" onchange="edName(this.value)"><br><small class="mu">Equipamiento (se paga al guardar lo que sea nuevo; suma mantenimiento mensual):</small>${AMK.map(k=>`<label style="display:block"><input type="checkbox" ${sel.am&&sel.am[k]?'checked':''} onchange="edAm('${k}',this.checked)"> ${AM[k][0]} ${AM[k][1]} <small class="mu">${ars(AM[k][2]*S.PL)} · mant. ${ars(AM[k][3]*S.PL)}/mes${ed.amo&&ed.amo[sel.sid]&&ed.amo[sel.sid][k]?' · ya instalado':''}</small></label>`).join('')}`:'<small class="mu">Un punto de paso solo guía el trazado.</small><br>'}<button class="${ed.mvm?'p':''}" onclick="ed.mvm=!ed.mvm;tab('rec')">${ed.mvm?'✔ Tocá el mapa para ubicarlo':'↔ Mover (o arrastrá el punto en el mapa)'}</button> <button class="d" onclick="edDel()">Eliminar</button> <button onclick="ed.sel=null;ed.mvm=0;tab('rec')">Cerrar</button></div>`:'';
 return`<h3>${ed.editId?'Editar recorrido':'Nuevo recorrido'}</h3><p class="mu">Tu empresa tiene sede en <b>${hq}</b>. El recorrido puede ir a cualquier lugar (otras localidades, parques, terminales…) <b>siempre que pase por el límite de ${hq}</b> (línea azul punteada). Tocá el mapa para marcar <b>paradas/terminales</b> —un toque sobre un parque, plaza, terminal o localidad lo agrega como destino— o <b>puntos de paso</b>. Tocá un punto marcado para seleccionarlo, nombrarlo, equiparlo o moverlo.</p>
-<p><label><input type="checkbox" ${lay.lm?'checked':''} onchange="lay.lm=this.checked"> 🏛️ Límites municipales</label> <label><input type="checkbox" ${lay.lc?'checked':''} onchange="lay.lc=this.checked"> 🏘️ Límites comunales</label></p>
+<p><label><input type="checkbox" ${lay.lm?'checked':''} onchange="lay.lm=this.checked?1:0"> 🏘️ Límites de localidades</label></p>
 <h3>Tipo de recorrido</h3>${rb('same','↔','Ida y vuelta por el mismo camino','Una sola traza; el colectivo vuelve por donde fue.')}${rb('diff','↺','Vuelta por otro camino','Trazás la ida y, aparte, la vuelta con sus propias paradas.')}${rb('loop','⭕','Circular','Une la última parada con la primera y el colectivo da vueltas al circuito.')}${ph}
 <p><button class="${ed.mode==='S'?'p':''}" onclick="ed.mode='S';tab('rec')">📍 Parada / destino</button> <button class="${ed.mode==='V'?'p':''}" onclick="ed.mode='V';tab('rec')">↝ Punto de paso</button></p>
 <p>Criterio de ruta: <select onchange="ed.prof=this.value;ed.lock=0;edRecalc();tab('rec')"><option value="r" ${ed.prof==='r'?'selected':''}>Preferir rutas principales</option><option value="c" ${ed.prof==='c'?'selected':''}>La más corta</option><option value="m" ${ed.prof==='m'?'selected':''}>Por caminos secundarios</option></select></p>
@@ -1051,4 +1051,9 @@ P.red=()=>{setTimeout(()=>document.querySelectorAll('canvas[data-so]').forEach(c
 {const mover=(x,ch)=>{if(x.mi>=159&&x.mi<=161&&M[x.mi+7].chs.some(c=>c.n===ch))x.mi+=7};
 const arreglar=()=>{if(S)for(const o of [S,...(S.grp||[])]){o.buses.forEach(b=>mover(b,b.chs));(o.used||[]).forEach(u=>mover(u,u.ch))}};
 const c=cargar;cargar=function(...a){const r=c(...a);arreglar();return r};const t=tab;tab=function(...a){arreglar();return t(...a)};const s=step;step=function(){arreglar();s()}}
+</script><script>
+// las capas elegidas se recuerdan al volver a abrir el juego
+{try{const g=JSON.parse(localStorage.getItem('cba_capas')||'{}');for(const k of Object.keys(lay))if(k!=='bm'&&k in g)lay[k]=g[k]}catch(e){}
+const guardar=()=>{try{localStorage.setItem('cba_capas',JSON.stringify(lay))}catch(e){}};
+document.addEventListener('change',()=>setTimeout(guardar));const p=layPre;layPre=function(f){p(f);guardar()}}
 </script></body></html>
